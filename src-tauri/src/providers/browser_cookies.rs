@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use cbc::cipher::{BlockDecryptMut, KeyIvInit};
+use cbc::cipher::{BlockModeDecrypt, KeyIvInit};
 use rusqlite::{Connection, OptionalExtension};
 
 pub fn find_claude_session_cookie() -> Option<String> {
@@ -102,7 +102,7 @@ fn decrypt_chromium_cookie(encrypted: &[u8]) -> Option<Vec<u8>> {
     let iv = [b' '; 16];
     let mut buffer = encrypted[3..].to_vec();
     let plaintext = cbc::Decryptor::<aes::Aes128>::new(&key.into(), &iv.into())
-        .decrypt_padded_mut::<cbc::cipher::block_padding::Pkcs7>(&mut buffer)
+        .decrypt_padded::<cbc::cipher::block_padding::Pkcs7>(&mut buffer)
         .ok()?;
     Some(plaintext.to_vec())
 }
